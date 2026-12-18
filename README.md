@@ -1,9 +1,16 @@
 Google Apps Script Action
 ===
 
-GitHub Actions for pushing, deploying, and versioning Google Apps Script projects with [clasp](https://github.com/google/clasp).
+Push, deploy, and version [Google Apps Script](https://developers.google.com/apps-script) projects from GitHub Actions, using [clasp](https://github.com/google/clasp).
 
-Version 3 is split into three JavaScript sub-actions. Clasp 3.x is downloaded at runtime, so the action does not require a Docker image or a globally installed clasp.
+Keep your Apps Script code in Git, and let a workflow publish it whenever you merge or tag a release.
+
+- **One sub-action per task.** `push`, `deploy`, and `version` each declare only the inputs and outputs they use.
+- **Nothing to set up.** The sub-actions are JavaScript actions: no Docker image and no globally installed clasp. A pinned clasp 3.x release is downloaded at runtime.
+- **Keeps credentials out of your checkout.** The clasp credentials and the generated `.clasp.json` are written to a temporary directory, which is removed when the action finishes.
+- **Outputs for later steps.** `deploy` and `version` expose the IDs and version numbers that clasp reports.
+
+Using v2? See [Migration from v2](#migration-from-v2). The `@v2` tag keeps working.
 
 Usage
 ---
@@ -11,7 +18,7 @@ Usage
 ### Push
 
 ```yaml
-- uses: Mayu-mic/google-apps-script-action/push@v3
+- uses: slpwalks/google-apps-script-action/push@v3
   with:
     clasprc: ${{ secrets.CLASPRC_JSON }}
     scriptId: ${{ secrets.SCRIPT_ID }}
@@ -22,7 +29,7 @@ Usage
 The deploy sub-action pushes the project first, then creates or updates a deployment.
 
 ```yaml
-- uses: Mayu-mic/google-apps-script-action/deploy@v3
+- uses: slpwalks/google-apps-script-action/deploy@v3
   id: deploy
   with:
     clasprc: ${{ secrets.CLASPRC_JSON }}
@@ -38,7 +45,7 @@ The deploy sub-action pushes the project first, then creates or updates a deploy
 The version sub-action also pushes the project first. It exposes only the created version number.
 
 ```yaml
-- uses: Mayu-mic/google-apps-script-action/version@v3
+- uses: slpwalks/google-apps-script-action/version@v3
   id: version
   with:
     clasprc: ${{ secrets.CLASPRC_JSON }}
@@ -87,7 +94,7 @@ The `version` sub-action no longer declares or sets a `deploymentId` output. Cla
 Before (v2):
 
 ```yaml
-- uses: Mayu-mic/google-apps-script-action@v2
+- uses: slpwalks/google-apps-script-action@v2
   id: release
   with:
     clasprc: ${{ secrets.CLASPRC_JSON }}
@@ -101,7 +108,7 @@ Before (v2):
 After (v3):
 
 ```yaml
-- uses: Mayu-mic/google-apps-script-action/version@v3
+- uses: slpwalks/google-apps-script-action/version@v3
   id: release
   with:
     clasprc: ${{ secrets.CLASPRC_JSON }}
@@ -111,4 +118,4 @@ After (v3):
 - run: echo "Created version ${{ steps.release.outputs.versionNumber }}"
 ```
 
-For a v2 deployment, replace `command: deploy` with `uses: Mayu-mic/google-apps-script-action/deploy@v3`. For a v2 push, replace `command: push` with `uses: Mayu-mic/google-apps-script-action/push@v3`.
+For a v2 deployment, replace `command: deploy` with `uses: slpwalks/google-apps-script-action/deploy@v3`. For a v2 push, replace `command: push` with `uses: slpwalks/google-apps-script-action/push@v3`.
