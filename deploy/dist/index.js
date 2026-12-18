@@ -1,271 +1,7 @@
 require('./sourcemap-register.js');/******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 105:
-/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
-
-"use strict";
-
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-exports.ClaspWrapperImpl = void 0;
-const path_1 = __importDefault(__nccwpck_require__(17));
-const exec_1 = __nccwpck_require__(514);
-const core = __importStar(__nccwpck_require__(186));
-const io = __importStar(__nccwpck_require__(436));
-const fs_1 = __importDefault(__nccwpck_require__(147));
-class ClaspWrapperImpl {
-    constructor(claspOption = {}) {
-        this.projectRootPath = claspOption.projectRootPath || '.';
-        this.sourceRootDir = claspOption.sourceRootDir;
-        this.appsscriptJsonPath = claspOption.appsscriptJsonPath;
-        this.claspJsonTemplatePath = claspOption.claspJsonTemplatePath;
-    }
-    push(scriptId) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (this.appsscriptJsonPath) {
-                yield this.setupAppsScriptJson(this.appsscriptJsonPath);
-            }
-            this.createClaspJson(scriptId);
-            yield this.execClasp(['push', '-f']);
-        });
-    }
-    deploy(scriptId, option) {
-        return __awaiter(this, void 0, void 0, function* () {
-            yield this.push(scriptId);
-            const args = ['deploy'];
-            if (option.deploymentId) {
-                args.push('-i', option.deploymentId);
-            }
-            if (option.description) {
-                args.push('-d', option.description);
-            }
-            if (option.versionNumber) {
-                args.push('-V', option.versionNumber.toString());
-            }
-            return yield this.execClasp(args);
-        });
-    }
-    version(scriptId, option) {
-        return __awaiter(this, void 0, void 0, function* () {
-            yield this.push(scriptId);
-            const args = ['version'];
-            if (option.description) {
-                args.push(option.description);
-            }
-            return yield this.execClasp(args);
-        });
-    }
-    execClasp(args) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const response = yield (0, exec_1.getExecOutput)('clasp', args, {
-                cwd: this.projectRootPath
-            });
-            let versionNumber = undefined;
-            let deploymentId = undefined;
-            for (const line of response.stdout.split('\n')) {
-                const versionMatch = line.match(/Created version (\d+)\./);
-                if (versionMatch) {
-                    versionNumber = Number(versionMatch[1]);
-                }
-                const deploymentIdMatch = line.match(/- ([\w-_]+) @\d+\./);
-                if (deploymentIdMatch) {
-                    deploymentId = deploymentIdMatch[1];
-                }
-            }
-            return {
-                versionNumber,
-                deploymentId
-            };
-        });
-    }
-    setupAppsScriptJson(appsscriptJsonPath) {
-        return __awaiter(this, void 0, void 0, function* () {
-            yield io.cp(appsscriptJsonPath, path_1.default.join(this.projectRootPath, this.sourceRootDir || '.', 'appsscript.json'));
-            core.debug(`appsscript.json generated: ${appsscriptJsonPath}`);
-        });
-    }
-    createClaspJson(scriptId) {
-        let json;
-        if (this.claspJsonTemplatePath) {
-            const text = fs_1.default.readFileSync(this.claspJsonTemplatePath, 'utf8');
-            json = JSON.parse(text);
-            json.scriptId = scriptId;
-        }
-        else {
-            json = { scriptId };
-        }
-        if (this.sourceRootDir) {
-            json.rootDir = this.sourceRootDir;
-        }
-        const output = JSON.stringify(json);
-        fs_1.default.writeFileSync(path_1.default.join(this.projectRootPath, '.clasp.json'), output);
-        core.debug(`.clasp.json generated: ${output}`);
-    }
-}
-exports.ClaspWrapperImpl = ClaspWrapperImpl;
-
-
-/***/ }),
-
-/***/ 109:
-/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
-
-"use strict";
-
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-const core = __importStar(__nccwpck_require__(186));
-const exec_1 = __nccwpck_require__(514);
-const claspWrapper_1 = __nccwpck_require__(105);
-const fs_1 = __importDefault(__nccwpck_require__(147));
-const path_1 = __importDefault(__nccwpck_require__(17));
-function run() {
-    var _a;
-    return __awaiter(this, void 0, void 0, function* () {
-        try {
-            const clasprc = core.getInput('clasprc', { required: true });
-            const scriptId = core.getInput('scriptId', { required: true });
-            const command = core.getInput('command', {
-                required: true,
-                trimWhitespace: true
-            });
-            const description = core.getInput('description', { required: false });
-            const deploymentId = core.getInput('deploymentId', { required: false });
-            const versionNumber = core.getInput('versionNumber', {
-                required: false
-            });
-            const projectRootPath = core.getInput('projectRootPath', {
-                required: false
-            });
-            const sourceRootDir = core.getInput('sourceRootDir', {
-                required: false
-            });
-            const appsscriptJsonPath = core.getInput('appsscriptJsonPath', {
-                required: false
-            });
-            const claspJsonTemplatePath = core.getInput('claspJsonTemplatePath', {
-                required: false
-            });
-            if (command === 'check') {
-                yield (0, exec_1.exec)('clasp', ['--version']);
-                return;
-            }
-            const homeDir = (_a = process.env.HOME) !== null && _a !== void 0 ? _a : '.';
-            fs_1.default.writeFileSync(path_1.default.join(homeDir, '.clasprc.json'), clasprc);
-            const claspWrapper = new claspWrapper_1.ClaspWrapperImpl({
-                sourceRootDir,
-                projectRootPath,
-                appsscriptJsonPath,
-                claspJsonTemplatePath
-            });
-            switch (command) {
-                case 'push':
-                    yield claspWrapper.push(scriptId);
-                    break;
-                case 'deploy': {
-                    const { versionNumber: newVersion, deploymentId: newDeploymentId } = yield claspWrapper.deploy(scriptId, {
-                        description,
-                        deploymentId,
-                        versionNumber: versionNumber === undefined ? Number(versionNumber) : undefined
-                    });
-                    core.setOutput('versionNumber', newVersion !== null && newVersion !== void 0 ? newVersion : '');
-                    core.setOutput('deploymentId', newDeploymentId !== null && newDeploymentId !== void 0 ? newDeploymentId : '');
-                    break;
-                }
-                case 'version': {
-                    const { versionNumber: newVersion, deploymentId: newDeploymentId } = yield claspWrapper.version(scriptId, {
-                        description
-                    });
-                    core.setOutput('versionNumber', newVersion !== null && newVersion !== void 0 ? newVersion : '');
-                    core.setOutput('deploymentId', newDeploymentId !== null && newDeploymentId !== void 0 ? newDeploymentId : '');
-                    break;
-                }
-                default:
-                    throw new Error(`Unknown command: ${command}`);
-            }
-        }
-        catch (error) {
-            if (error instanceof Error)
-                core.setFailed(error.message);
-        }
-    });
-}
-// eslint-disable-next-line @typescript-eslint/no-floating-promises
-run();
-
-
-/***/ }),
-
-/***/ 351:
+/***/ 7351:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -291,8 +27,8 @@ var __importStar = (this && this.__importStar) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.issue = exports.issueCommand = void 0;
-const os = __importStar(__nccwpck_require__(37));
-const utils_1 = __nccwpck_require__(278);
+const os = __importStar(__nccwpck_require__(2037));
+const utils_1 = __nccwpck_require__(5278);
 /**
  * Commands
  *
@@ -364,7 +100,7 @@ function escapeProperty(s) {
 
 /***/ }),
 
-/***/ 186:
+/***/ 2186:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -399,12 +135,12 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.getIDToken = exports.getState = exports.saveState = exports.group = exports.endGroup = exports.startGroup = exports.info = exports.notice = exports.warning = exports.error = exports.debug = exports.isDebug = exports.setFailed = exports.setCommandEcho = exports.setOutput = exports.getBooleanInput = exports.getMultilineInput = exports.getInput = exports.addPath = exports.setSecret = exports.exportVariable = exports.ExitCode = void 0;
-const command_1 = __nccwpck_require__(351);
+const command_1 = __nccwpck_require__(7351);
 const file_command_1 = __nccwpck_require__(717);
-const utils_1 = __nccwpck_require__(278);
-const os = __importStar(__nccwpck_require__(37));
-const path = __importStar(__nccwpck_require__(17));
-const oidc_utils_1 = __nccwpck_require__(41);
+const utils_1 = __nccwpck_require__(5278);
+const os = __importStar(__nccwpck_require__(2037));
+const path = __importStar(__nccwpck_require__(1017));
+const oidc_utils_1 = __nccwpck_require__(8041);
 /**
  * The code to exit an action
  */
@@ -689,17 +425,17 @@ exports.getIDToken = getIDToken;
 /**
  * Summary exports
  */
-var summary_1 = __nccwpck_require__(327);
+var summary_1 = __nccwpck_require__(1327);
 Object.defineProperty(exports, "summary", ({ enumerable: true, get: function () { return summary_1.summary; } }));
 /**
  * @deprecated use core.summary
  */
-var summary_2 = __nccwpck_require__(327);
+var summary_2 = __nccwpck_require__(1327);
 Object.defineProperty(exports, "markdownSummary", ({ enumerable: true, get: function () { return summary_2.markdownSummary; } }));
 /**
  * Path exports
  */
-var path_utils_1 = __nccwpck_require__(981);
+var path_utils_1 = __nccwpck_require__(2981);
 Object.defineProperty(exports, "toPosixPath", ({ enumerable: true, get: function () { return path_utils_1.toPosixPath; } }));
 Object.defineProperty(exports, "toWin32Path", ({ enumerable: true, get: function () { return path_utils_1.toWin32Path; } }));
 Object.defineProperty(exports, "toPlatformPath", ({ enumerable: true, get: function () { return path_utils_1.toPlatformPath; } }));
@@ -736,10 +472,10 @@ Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.prepareKeyValueMessage = exports.issueFileCommand = void 0;
 // We use any as a valid input type
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const fs = __importStar(__nccwpck_require__(147));
-const os = __importStar(__nccwpck_require__(37));
-const uuid_1 = __nccwpck_require__(840);
-const utils_1 = __nccwpck_require__(278);
+const fs = __importStar(__nccwpck_require__(7147));
+const os = __importStar(__nccwpck_require__(2037));
+const uuid_1 = __nccwpck_require__(5840);
+const utils_1 = __nccwpck_require__(5278);
 function issueFileCommand(command, message) {
     const filePath = process.env[`GITHUB_${command}`];
     if (!filePath) {
@@ -772,7 +508,7 @@ exports.prepareKeyValueMessage = prepareKeyValueMessage;
 
 /***/ }),
 
-/***/ 41:
+/***/ 8041:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -788,9 +524,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.OidcClient = void 0;
-const http_client_1 = __nccwpck_require__(255);
-const auth_1 = __nccwpck_require__(526);
-const core_1 = __nccwpck_require__(186);
+const http_client_1 = __nccwpck_require__(6255);
+const auth_1 = __nccwpck_require__(5526);
+const core_1 = __nccwpck_require__(2186);
 class OidcClient {
     static createHttpClient(allowRetry = true, maxRetry = 10) {
         const requestOptions = {
@@ -856,7 +592,7 @@ exports.OidcClient = OidcClient;
 
 /***/ }),
 
-/***/ 981:
+/***/ 2981:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -882,7 +618,7 @@ var __importStar = (this && this.__importStar) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.toPlatformPath = exports.toWin32Path = exports.toPosixPath = void 0;
-const path = __importStar(__nccwpck_require__(17));
+const path = __importStar(__nccwpck_require__(1017));
 /**
  * toPosixPath converts the given path to the posix form. On Windows, \\ will be
  * replaced with /.
@@ -921,7 +657,7 @@ exports.toPlatformPath = toPlatformPath;
 
 /***/ }),
 
-/***/ 327:
+/***/ 1327:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -937,8 +673,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.summary = exports.markdownSummary = exports.SUMMARY_DOCS_URL = exports.SUMMARY_ENV_VAR = void 0;
-const os_1 = __nccwpck_require__(37);
-const fs_1 = __nccwpck_require__(147);
+const os_1 = __nccwpck_require__(2037);
+const fs_1 = __nccwpck_require__(7147);
 const { access, appendFile, writeFile } = fs_1.promises;
 exports.SUMMARY_ENV_VAR = 'GITHUB_STEP_SUMMARY';
 exports.SUMMARY_DOCS_URL = 'https://docs.github.com/actions/using-workflows/workflow-commands-for-github-actions#adding-a-job-summary';
@@ -1211,7 +947,7 @@ exports.summary = _summary;
 
 /***/ }),
 
-/***/ 278:
+/***/ 5278:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -1258,7 +994,7 @@ exports.toCommandProperties = toCommandProperties;
 
 /***/ }),
 
-/***/ 514:
+/***/ 1514:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -1293,8 +1029,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.getExecOutput = exports.exec = void 0;
-const string_decoder_1 = __nccwpck_require__(576);
-const tr = __importStar(__nccwpck_require__(159));
+const string_decoder_1 = __nccwpck_require__(1576);
+const tr = __importStar(__nccwpck_require__(8159));
 /**
  * Exec a command.
  * Output will be streamed to the live console.
@@ -1368,7 +1104,7 @@ exports.getExecOutput = getExecOutput;
 
 /***/ }),
 
-/***/ 159:
+/***/ 8159:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -1403,13 +1139,13 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.argStringToArray = exports.ToolRunner = void 0;
-const os = __importStar(__nccwpck_require__(37));
-const events = __importStar(__nccwpck_require__(361));
-const child = __importStar(__nccwpck_require__(81));
-const path = __importStar(__nccwpck_require__(17));
-const io = __importStar(__nccwpck_require__(436));
-const ioUtil = __importStar(__nccwpck_require__(962));
-const timers_1 = __nccwpck_require__(512);
+const os = __importStar(__nccwpck_require__(2037));
+const events = __importStar(__nccwpck_require__(2361));
+const child = __importStar(__nccwpck_require__(2081));
+const path = __importStar(__nccwpck_require__(1017));
+const io = __importStar(__nccwpck_require__(7436));
+const ioUtil = __importStar(__nccwpck_require__(1962));
+const timers_1 = __nccwpck_require__(9512);
 /* eslint-disable @typescript-eslint/unbound-method */
 const IS_WINDOWS = process.platform === 'win32';
 /*
@@ -1993,7 +1729,7 @@ class ExecState extends events.EventEmitter {
 
 /***/ }),
 
-/***/ 526:
+/***/ 5526:
 /***/ (function(__unused_webpack_module, exports) {
 
 "use strict";
@@ -2081,7 +1817,7 @@ exports.PersonalAccessTokenCredentialHandler = PersonalAccessTokenCredentialHand
 
 /***/ }),
 
-/***/ 255:
+/***/ 6255:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -2117,10 +1853,10 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.HttpClient = exports.isHttps = exports.HttpClientResponse = exports.HttpClientError = exports.getProxyUrl = exports.MediaTypes = exports.Headers = exports.HttpCodes = void 0;
-const http = __importStar(__nccwpck_require__(685));
-const https = __importStar(__nccwpck_require__(687));
-const pm = __importStar(__nccwpck_require__(835));
-const tunnel = __importStar(__nccwpck_require__(294));
+const http = __importStar(__nccwpck_require__(3685));
+const https = __importStar(__nccwpck_require__(5687));
+const pm = __importStar(__nccwpck_require__(9835));
+const tunnel = __importStar(__nccwpck_require__(4294));
 var HttpCodes;
 (function (HttpCodes) {
     HttpCodes[HttpCodes["OK"] = 200] = "OK";
@@ -2693,7 +2429,7 @@ const lowercaseKeys = (obj) => Object.keys(obj).reduce((c, k) => ((c[k.toLowerCa
 
 /***/ }),
 
-/***/ 835:
+/***/ 9835:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -2761,7 +2497,7 @@ exports.checkBypass = checkBypass;
 
 /***/ }),
 
-/***/ 962:
+/***/ 1962:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -2797,8 +2533,8 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 var _a;
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.getCmdPath = exports.tryGetExecutablePath = exports.isRooted = exports.isDirectory = exports.exists = exports.READONLY = exports.UV_FS_O_EXLOCK = exports.IS_WINDOWS = exports.unlink = exports.symlink = exports.stat = exports.rmdir = exports.rm = exports.rename = exports.readlink = exports.readdir = exports.open = exports.mkdir = exports.lstat = exports.copyFile = exports.chmod = void 0;
-const fs = __importStar(__nccwpck_require__(147));
-const path = __importStar(__nccwpck_require__(17));
+const fs = __importStar(__nccwpck_require__(7147));
+const path = __importStar(__nccwpck_require__(1017));
 _a = fs.promises
 // export const {open} = 'fs'
 , exports.chmod = _a.chmod, exports.copyFile = _a.copyFile, exports.lstat = _a.lstat, exports.mkdir = _a.mkdir, exports.open = _a.open, exports.readdir = _a.readdir, exports.readlink = _a.readlink, exports.rename = _a.rename, exports.rm = _a.rm, exports.rmdir = _a.rmdir, exports.stat = _a.stat, exports.symlink = _a.symlink, exports.unlink = _a.unlink;
@@ -2951,7 +2687,7 @@ exports.getCmdPath = getCmdPath;
 
 /***/ }),
 
-/***/ 436:
+/***/ 7436:
 /***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
 
 "use strict";
@@ -2986,9 +2722,9 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
 exports.findInPath = exports.which = exports.mkdirP = exports.rmRF = exports.mv = exports.cp = void 0;
-const assert_1 = __nccwpck_require__(491);
-const path = __importStar(__nccwpck_require__(17));
-const ioUtil = __importStar(__nccwpck_require__(962));
+const assert_1 = __nccwpck_require__(9491);
+const path = __importStar(__nccwpck_require__(1017));
+const ioUtil = __importStar(__nccwpck_require__(1962));
 /**
  * Copies a file or folder.
  * Based off of shelljs - https://github.com/shelljs/shelljs/blob/9237f66c52e5daa40458f94f9565e18e8132f5a6/src/cp.js
@@ -3257,27 +2993,27 @@ function copyFile(srcFile, destFile, force) {
 
 /***/ }),
 
-/***/ 294:
+/***/ 4294:
 /***/ ((module, __unused_webpack_exports, __nccwpck_require__) => {
 
-module.exports = __nccwpck_require__(219);
+module.exports = __nccwpck_require__(4219);
 
 
 /***/ }),
 
-/***/ 219:
+/***/ 4219:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
 
 
-var net = __nccwpck_require__(808);
-var tls = __nccwpck_require__(404);
-var http = __nccwpck_require__(685);
-var https = __nccwpck_require__(687);
-var events = __nccwpck_require__(361);
-var assert = __nccwpck_require__(491);
-var util = __nccwpck_require__(837);
+var net = __nccwpck_require__(1808);
+var tls = __nccwpck_require__(4404);
+var http = __nccwpck_require__(3685);
+var https = __nccwpck_require__(5687);
+var events = __nccwpck_require__(2361);
+var assert = __nccwpck_require__(9491);
+var util = __nccwpck_require__(3837);
 
 
 exports.httpOverHttp = httpOverHttp;
@@ -3537,7 +3273,7 @@ exports.debug = debug; // for test
 
 /***/ }),
 
-/***/ 840:
+/***/ 5840:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -3601,29 +3337,29 @@ Object.defineProperty(exports, "parse", ({
   }
 }));
 
-var _v = _interopRequireDefault(__nccwpck_require__(628));
+var _v = _interopRequireDefault(__nccwpck_require__(8628));
 
-var _v2 = _interopRequireDefault(__nccwpck_require__(409));
+var _v2 = _interopRequireDefault(__nccwpck_require__(6409));
 
-var _v3 = _interopRequireDefault(__nccwpck_require__(122));
+var _v3 = _interopRequireDefault(__nccwpck_require__(5122));
 
-var _v4 = _interopRequireDefault(__nccwpck_require__(120));
+var _v4 = _interopRequireDefault(__nccwpck_require__(9120));
 
-var _nil = _interopRequireDefault(__nccwpck_require__(332));
+var _nil = _interopRequireDefault(__nccwpck_require__(5332));
 
-var _version = _interopRequireDefault(__nccwpck_require__(595));
+var _version = _interopRequireDefault(__nccwpck_require__(1595));
 
-var _validate = _interopRequireDefault(__nccwpck_require__(900));
+var _validate = _interopRequireDefault(__nccwpck_require__(6900));
 
-var _stringify = _interopRequireDefault(__nccwpck_require__(950));
+var _stringify = _interopRequireDefault(__nccwpck_require__(8950));
 
-var _parse = _interopRequireDefault(__nccwpck_require__(746));
+var _parse = _interopRequireDefault(__nccwpck_require__(2746));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
 /***/ }),
 
-/***/ 569:
+/***/ 4569:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -3634,7 +3370,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 
-var _crypto = _interopRequireDefault(__nccwpck_require__(113));
+var _crypto = _interopRequireDefault(__nccwpck_require__(6113));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -3653,7 +3389,7 @@ exports["default"] = _default;
 
 /***/ }),
 
-/***/ 332:
+/***/ 5332:
 /***/ ((__unused_webpack_module, exports) => {
 
 "use strict";
@@ -3668,7 +3404,7 @@ exports["default"] = _default;
 
 /***/ }),
 
-/***/ 746:
+/***/ 2746:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -3679,7 +3415,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 
-var _validate = _interopRequireDefault(__nccwpck_require__(900));
+var _validate = _interopRequireDefault(__nccwpck_require__(6900));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -3746,7 +3482,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = rng;
 
-var _crypto = _interopRequireDefault(__nccwpck_require__(113));
+var _crypto = _interopRequireDefault(__nccwpck_require__(6113));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -3766,7 +3502,7 @@ function rng() {
 
 /***/ }),
 
-/***/ 274:
+/***/ 5274:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -3777,7 +3513,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 
-var _crypto = _interopRequireDefault(__nccwpck_require__(113));
+var _crypto = _interopRequireDefault(__nccwpck_require__(6113));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -3796,7 +3532,7 @@ exports["default"] = _default;
 
 /***/ }),
 
-/***/ 950:
+/***/ 8950:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -3807,7 +3543,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 
-var _validate = _interopRequireDefault(__nccwpck_require__(900));
+var _validate = _interopRequireDefault(__nccwpck_require__(6900));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -3842,7 +3578,7 @@ exports["default"] = _default;
 
 /***/ }),
 
-/***/ 628:
+/***/ 8628:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -3855,7 +3591,7 @@ exports["default"] = void 0;
 
 var _rng = _interopRequireDefault(__nccwpck_require__(807));
 
-var _stringify = _interopRequireDefault(__nccwpck_require__(950));
+var _stringify = _interopRequireDefault(__nccwpck_require__(8950));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -3956,7 +3692,7 @@ exports["default"] = _default;
 
 /***/ }),
 
-/***/ 409:
+/***/ 6409:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -3967,9 +3703,9 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 
-var _v = _interopRequireDefault(__nccwpck_require__(998));
+var _v = _interopRequireDefault(__nccwpck_require__(5998));
 
-var _md = _interopRequireDefault(__nccwpck_require__(569));
+var _md = _interopRequireDefault(__nccwpck_require__(4569));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -3979,7 +3715,7 @@ exports["default"] = _default;
 
 /***/ }),
 
-/***/ 998:
+/***/ 5998:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -3991,9 +3727,9 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = _default;
 exports.URL = exports.DNS = void 0;
 
-var _stringify = _interopRequireDefault(__nccwpck_require__(950));
+var _stringify = _interopRequireDefault(__nccwpck_require__(8950));
 
-var _parse = _interopRequireDefault(__nccwpck_require__(746));
+var _parse = _interopRequireDefault(__nccwpck_require__(2746));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -4064,7 +3800,7 @@ function _default(name, version, hashfunc) {
 
 /***/ }),
 
-/***/ 122:
+/***/ 5122:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -4077,7 +3813,7 @@ exports["default"] = void 0;
 
 var _rng = _interopRequireDefault(__nccwpck_require__(807));
 
-var _stringify = _interopRequireDefault(__nccwpck_require__(950));
+var _stringify = _interopRequireDefault(__nccwpck_require__(8950));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -4108,7 +3844,7 @@ exports["default"] = _default;
 
 /***/ }),
 
-/***/ 120:
+/***/ 9120:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -4119,9 +3855,9 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 
-var _v = _interopRequireDefault(__nccwpck_require__(998));
+var _v = _interopRequireDefault(__nccwpck_require__(5998));
 
-var _sha = _interopRequireDefault(__nccwpck_require__(274));
+var _sha = _interopRequireDefault(__nccwpck_require__(5274));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -4131,7 +3867,7 @@ exports["default"] = _default;
 
 /***/ }),
 
-/***/ 900:
+/***/ 6900:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -4155,7 +3891,7 @@ exports["default"] = _default;
 
 /***/ }),
 
-/***/ 595:
+/***/ 1595:
 /***/ ((__unused_webpack_module, exports, __nccwpck_require__) => {
 
 "use strict";
@@ -4166,7 +3902,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 
-var _validate = _interopRequireDefault(__nccwpck_require__(900));
+var _validate = _interopRequireDefault(__nccwpck_require__(6900));
 
 function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; }
 
@@ -4183,7 +3919,625 @@ exports["default"] = _default;
 
 /***/ }),
 
-/***/ 491:
+/***/ 2575:
+/***/ ((__unused_webpack_module, exports) => {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.detectClasprcFormat = void 0;
+function isRecord(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+function detectClasprcFormat(raw) {
+    let parsed;
+    try {
+        parsed = JSON.parse(raw);
+    }
+    catch (_a) {
+        throw new Error('clasprc cannot be parsed as JSON.');
+    }
+    if (isRecord(parsed)) {
+        const tokens = parsed.tokens;
+        if (isRecord(tokens) && tokens.default) {
+            return 'v3';
+        }
+        if (parsed.token && parsed.oauth2ClientSettings) {
+            return 'v2';
+        }
+        if (parsed.access_token) {
+            return 'v1-global';
+        }
+    }
+    throw new Error('Please provide the contents of the `.clasprc.json` file generated by `clasp login` unchanged.');
+}
+exports.detectClasprcFormat = detectClasprcFormat;
+
+
+/***/ }),
+
+/***/ 4311:
+/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
+
+"use strict";
+
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.createDeployment = exports.createVersion = exports.push = void 0;
+const schema_1 = __nccwpck_require__(3395);
+function runCommand(ctx, args) {
+    return __awaiter(this, void 0, void 0, function* () {
+        return yield ctx.runner.run(args, {
+            cwd: ctx.cwd,
+            extraEnv: ctx.extraEnv
+        });
+    });
+}
+function push(ctx) {
+    return __awaiter(this, void 0, void 0, function* () {
+        const result = yield runCommand(ctx, ['push', '-f', '--json']);
+        return (0, schema_1.decodePushResult)(result.stdout);
+    });
+}
+exports.push = push;
+function createVersion(ctx, description) {
+    return __awaiter(this, void 0, void 0, function* () {
+        const args = ['create-version', '--json'];
+        if (description !== undefined) {
+            args.push(description);
+        }
+        const result = yield runCommand(ctx, args);
+        return (0, schema_1.decodeVersionResult)(result.stdout).versionNumber;
+    });
+}
+exports.createVersion = createVersion;
+function createDeployment(ctx, options) {
+    return __awaiter(this, void 0, void 0, function* () {
+        const args = ['create-deployment', '--json'];
+        if (options.deploymentId !== undefined) {
+            args.push('-i', options.deploymentId);
+        }
+        if (options.description !== undefined) {
+            args.push('-d', options.description);
+        }
+        if (options.versionNumber !== undefined) {
+            args.push('-V', String(options.versionNumber));
+        }
+        const result = yield runCommand(ctx, args);
+        return (0, schema_1.decodeDeploymentResult)(result.stdout);
+    });
+}
+exports.createDeployment = createDeployment;
+
+
+/***/ }),
+
+/***/ 3386:
+/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
+
+"use strict";
+
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.installClasp = exports.CLASP_VERSION = void 0;
+const exec_1 = __nccwpck_require__(1514);
+const fs_1 = __nccwpck_require__(7147);
+const path_1 = __importDefault(__nccwpck_require__(1017));
+exports.CLASP_VERSION = '3.3.0';
+const defaultNpmExecutor = (command, args) => __awaiter(void 0, void 0, void 0, function* () {
+    yield (0, exec_1.getExecOutput)(command, args);
+});
+function installClasp(installDir, executeNpm = defaultNpmExecutor) {
+    return __awaiter(this, void 0, void 0, function* () {
+        const resolvedInstallDir = path_1.default.resolve(installDir);
+        yield executeNpm('npm', [
+            'install',
+            '--prefix',
+            resolvedInstallDir,
+            '--no-audit',
+            '--no-fund',
+            `@google/clasp@${exports.CLASP_VERSION}`
+        ]);
+        const binPath = path_1.default.join(resolvedInstallDir, 'node_modules/@google/clasp/build/src/index.js');
+        if (!(0, fs_1.existsSync)(binPath)) {
+            throw new Error(`clasp bin was not found after installation: ${binPath}`);
+        }
+        return binPath;
+    });
+}
+exports.installClasp = installClasp;
+
+
+/***/ }),
+
+/***/ 5728:
+/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
+
+"use strict";
+
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.ExecClaspRunner = void 0;
+const exec_1 = __nccwpck_require__(1514);
+class ExecClaspRunner {
+    constructor(claspBinPath) {
+        this.claspBinPath = claspBinPath;
+    }
+    run(args, options) {
+        return __awaiter(this, void 0, void 0, function* () {
+            const env = {};
+            for (const [key, value] of Object.entries(process.env)) {
+                if (value !== undefined) {
+                    env[key] = value;
+                }
+            }
+            Object.assign(env, options.extraEnv);
+            const result = yield (0, exec_1.getExecOutput)(process.execPath, [this.claspBinPath, ...args], {
+                cwd: options.cwd,
+                env,
+                ignoreReturnCode: true
+            });
+            if (result.exitCode !== 0) {
+                throw new Error(`clasp exited with code ${result.exitCode}: ${result.stderr}`);
+            }
+            return {
+                stdout: result.stdout,
+                stderr: result.stderr,
+                exitCode: result.exitCode
+            };
+        });
+    }
+}
+exports.ExecClaspRunner = ExecClaspRunner;
+
+
+/***/ }),
+
+/***/ 3395:
+/***/ ((__unused_webpack_module, exports) => {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.decodeDeploymentResult = exports.decodeVersionResult = exports.decodePushResult = void 0;
+function isStringArray(value) {
+    return (Array.isArray(value) &&
+        value.every((item) => typeof item === 'string'));
+}
+function isRecord(value) {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+function invalidOutput(stdout) {
+    throw new Error(`Unexpected clasp JSON output: ${stdout}`);
+}
+function parseJson(stdout) {
+    try {
+        return JSON.parse(stdout);
+    }
+    catch (_a) {
+        return invalidOutput(stdout);
+    }
+}
+function decodePushResult(stdout) {
+    const parsed = parseJson(stdout);
+    if (!isStringArray(parsed)) {
+        return invalidOutput(stdout);
+    }
+    return parsed;
+}
+exports.decodePushResult = decodePushResult;
+function decodeVersionResult(stdout) {
+    const parsed = parseJson(stdout);
+    if (!isRecord(parsed) || typeof parsed.versionNumber !== 'number') {
+        return invalidOutput(stdout);
+    }
+    return { versionNumber: parsed.versionNumber };
+}
+exports.decodeVersionResult = decodeVersionResult;
+function decodeDeploymentResult(stdout) {
+    const parsed = parseJson(stdout);
+    if (!isRecord(parsed) || typeof parsed.deploymentId !== 'string') {
+        return invalidOutput(stdout);
+    }
+    if ('versionNumber' in parsed && typeof parsed.versionNumber !== 'number') {
+        return invalidOutput(stdout);
+    }
+    if ('description' in parsed && typeof parsed.description !== 'string') {
+        return invalidOutput(stdout);
+    }
+    const result = {
+        deploymentId: parsed.deploymentId
+    };
+    if (typeof parsed.versionNumber === 'number') {
+        result.versionNumber = parsed.versionNumber;
+    }
+    if (typeof parsed.description === 'string') {
+        result.description = parsed.description;
+    }
+    return result;
+}
+exports.decodeDeploymentResult = decodeDeploymentResult;
+
+
+/***/ }),
+
+/***/ 314:
+/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
+
+"use strict";
+
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.main = void 0;
+const run_1 = __nccwpck_require__(7764);
+function main() {
+    return __awaiter(this, void 0, void 0, function* () {
+        yield (0, run_1.runDeploy)();
+    });
+}
+exports.main = main;
+void main();
+
+
+/***/ }),
+
+/***/ 7063:
+/***/ ((__unused_webpack_module, exports) => {
+
+"use strict";
+
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.parseVersionInputs = exports.parseDeployInputs = exports.parsePushInputs = void 0;
+function getRequiredInput(get, name) {
+    const value = get(name);
+    if (value === '') {
+        throw new Error(`Required input "${name}" must not be empty.`);
+    }
+    return value;
+}
+function getOptionalInput(get, name) {
+    const value = get(name);
+    return value === '' ? undefined : value;
+}
+function getOptionalVersionNumber(get) {
+    const value = get('versionNumber');
+    if (value === '') {
+        return undefined;
+    }
+    const normalizedValue = value.trim();
+    const versionNumber = Number(normalizedValue);
+    if (!/^\d+$/.test(normalizedValue) ||
+        !Number.isInteger(versionNumber) ||
+        versionNumber < 1) {
+        throw new Error('Input "versionNumber" must be a positive decimal integer.');
+    }
+    return versionNumber;
+}
+function parseCommonInputs(get) {
+    return {
+        clasprc: getRequiredInput(get, 'clasprc'),
+        scriptId: getRequiredInput(get, 'scriptId'),
+        projectRootPath: getOptionalInput(get, 'projectRootPath'),
+        sourceRootDir: getOptionalInput(get, 'sourceRootDir'),
+        appsscriptJsonPath: getOptionalInput(get, 'appsscriptJsonPath'),
+        claspJsonTemplatePath: getOptionalInput(get, 'claspJsonTemplatePath')
+    };
+}
+function parsePushInputs(get) {
+    return parseCommonInputs(get);
+}
+exports.parsePushInputs = parsePushInputs;
+function parseDeployInputs(get) {
+    return Object.assign(Object.assign({}, parseCommonInputs(get)), { deploymentId: getOptionalInput(get, 'deploymentId'), versionNumber: getOptionalVersionNumber(get), description: getOptionalInput(get, 'description') });
+}
+exports.parseDeployInputs = parseDeployInputs;
+function parseVersionInputs(get) {
+    return Object.assign(Object.assign({}, parseCommonInputs(get)), { description: getOptionalInput(get, 'description') });
+}
+exports.parseVersionInputs = parseVersionInputs;
+
+
+/***/ }),
+
+/***/ 7764:
+/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
+
+"use strict";
+
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || function (mod) {
+    if (mod && mod.__esModule) return mod;
+    var result = {};
+    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
+    __setModuleDefault(result, mod);
+    return result;
+};
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.runVersion = exports.runDeploy = exports.runPush = exports.defaultRunDependencies = void 0;
+const core = __importStar(__nccwpck_require__(2186));
+const path_1 = __importDefault(__nccwpck_require__(1017));
+const clasprcFormat_1 = __nccwpck_require__(2575);
+const commands_1 = __nccwpck_require__(4311);
+const install_1 = __nccwpck_require__(3386);
+const runner_1 = __nccwpck_require__(5728);
+const inputs_1 = __nccwpck_require__(7063);
+const workspace_1 = __nccwpck_require__(3815);
+exports.defaultRunDependencies = {
+    core,
+    installClasp: install_1.installClasp,
+    createRunner: claspBinPath => new runner_1.ExecClaspRunner(claspBinPath),
+    workspace: {
+        createTemporaryWorkspace: workspace_1.createTemporaryWorkspace,
+        writeAuthFile: workspace_1.writeAuthFile,
+        createProjectFile: workspace_1.createProjectFile,
+        resolveClaspIgnore: workspace_1.resolveClaspIgnore,
+        copyAppsScriptJson: workspace_1.copyAppsScriptJson
+    }
+};
+function runAction(dependencies, parseInputs, command) {
+    var _a;
+    return __awaiter(this, void 0, void 0, function* () {
+        let workspace;
+        try {
+            const inputs = parseInputs(name => dependencies.core.getInput(name));
+            const clasprcFormat = (0, clasprcFormat_1.detectClasprcFormat)(inputs.clasprc);
+            if (clasprcFormat === 'v1-global') {
+                dependencies.core.warning('The v1-global clasprc format is supported, but client_id and client_secret will be replaced with clasp defaults.');
+            }
+            const projectRootPath = (_a = inputs.projectRootPath) !== null && _a !== void 0 ? _a : '.';
+            workspace = yield dependencies.workspace.createTemporaryWorkspace();
+            const authPath = yield dependencies.workspace.writeAuthFile(workspace, inputs.clasprc);
+            const projectPath = yield dependencies.workspace.createProjectFile(workspace, {
+                projectRootPath,
+                scriptId: inputs.scriptId,
+                sourceRootDir: inputs.sourceRootDir,
+                claspJsonTemplatePath: inputs.claspJsonTemplatePath
+            });
+            const extraEnv = {
+                clasp_config_auth: authPath,
+                clasp_config_project: projectPath
+            };
+            const ignorePath = dependencies.workspace.resolveClaspIgnore(projectRootPath);
+            if (ignorePath !== undefined) {
+                extraEnv.clasp_config_ignore = ignorePath;
+            }
+            if (inputs.appsscriptJsonPath !== undefined) {
+                yield dependencies.workspace.copyAppsScriptJson({
+                    projectRootPath,
+                    sourceRootDir: inputs.sourceRootDir,
+                    appsscriptJsonPath: inputs.appsscriptJsonPath
+                });
+            }
+            const claspBinPath = yield dependencies.installClasp(path_1.default.join(workspace.directory, 'clasp'));
+            const context = {
+                runner: dependencies.createRunner(claspBinPath),
+                cwd: path_1.default.resolve(projectRootPath),
+                extraEnv
+            };
+            yield command(context, inputs);
+        }
+        catch (error) {
+            dependencies.core.setFailed(error instanceof Error ? error.message : String(error));
+        }
+        finally {
+            if (workspace !== undefined) {
+                try {
+                    yield workspace.cleanup();
+                }
+                catch (error) {
+                    dependencies.core.warning(`Unable to clean up temporary workspace "${workspace.directory}". Authentication files may remain in this directory. Cleanup error: ${String(error)}`);
+                }
+            }
+        }
+    });
+}
+function runPush(dependencies = exports.defaultRunDependencies) {
+    return __awaiter(this, void 0, void 0, function* () {
+        yield runAction(dependencies, inputs_1.parsePushInputs, (context) => __awaiter(this, void 0, void 0, function* () {
+            yield (0, commands_1.push)(context);
+        }));
+    });
+}
+exports.runPush = runPush;
+function runDeploy(dependencies = exports.defaultRunDependencies) {
+    return __awaiter(this, void 0, void 0, function* () {
+        yield runAction(dependencies, inputs_1.parseDeployInputs, (context, inputs) => __awaiter(this, void 0, void 0, function* () {
+            var _a;
+            yield (0, commands_1.push)(context);
+            const result = yield (0, commands_1.createDeployment)(context, {
+                deploymentId: inputs.deploymentId,
+                description: inputs.description,
+                versionNumber: inputs.versionNumber
+            });
+            dependencies.core.setOutput('deploymentId', result.deploymentId);
+            dependencies.core.setOutput('versionNumber', (_a = result.versionNumber) !== null && _a !== void 0 ? _a : '');
+        }));
+    });
+}
+exports.runDeploy = runDeploy;
+function runVersion(dependencies = exports.defaultRunDependencies) {
+    return __awaiter(this, void 0, void 0, function* () {
+        yield runAction(dependencies, inputs_1.parseVersionInputs, (context, inputs) => __awaiter(this, void 0, void 0, function* () {
+            yield (0, commands_1.push)(context);
+            const versionNumber = yield (0, commands_1.createVersion)(context, inputs.description);
+            dependencies.core.setOutput('versionNumber', versionNumber);
+        }));
+    });
+}
+exports.runVersion = runVersion;
+
+
+/***/ }),
+
+/***/ 3815:
+/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
+
+"use strict";
+
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", ({ value: true }));
+exports.copyAppsScriptJson = exports.resolveClaspIgnore = exports.createProjectFile = exports.writeAuthFile = exports.createTemporaryWorkspace = void 0;
+const promises_1 = __nccwpck_require__(3292);
+const fs_1 = __nccwpck_require__(7147);
+const os_1 = __importDefault(__nccwpck_require__(2037));
+const path_1 = __importDefault(__nccwpck_require__(1017));
+function temporaryRoot() {
+    var _a;
+    return path_1.default.resolve((_a = process.env.RUNNER_TEMP) !== null && _a !== void 0 ? _a : os_1.default.tmpdir());
+}
+function createTemporaryWorkspace() {
+    return __awaiter(this, void 0, void 0, function* () {
+        const root = temporaryRoot();
+        yield (0, promises_1.mkdir)(root, { recursive: true });
+        const directory = yield (0, promises_1.mkdtemp)(path_1.default.join(root, 'google-apps-script-action-'));
+        return {
+            directory,
+            cleanup: () => __awaiter(this, void 0, void 0, function* () {
+                yield (0, promises_1.rm)(directory, { force: true, recursive: true });
+            })
+        };
+    });
+}
+exports.createTemporaryWorkspace = createTemporaryWorkspace;
+function writeAuthFile(workspace, clasprc) {
+    return __awaiter(this, void 0, void 0, function* () {
+        const filePath = path_1.default.join(workspace.directory, 'clasprc.json');
+        yield (0, promises_1.writeFile)(filePath, clasprc, { mode: 0o600 });
+        return filePath;
+    });
+}
+exports.writeAuthFile = writeAuthFile;
+function createProjectFile(workspace, options) {
+    return __awaiter(this, void 0, void 0, function* () {
+        let project = {};
+        if (options.claspJsonTemplatePath !== undefined) {
+            let templateContents;
+            try {
+                templateContents = yield (0, promises_1.readFile)(options.claspJsonTemplatePath, 'utf8');
+            }
+            catch (_a) {
+                throw new Error(`Unable to read clasp JSON template: ${options.claspJsonTemplatePath}`);
+            }
+            try {
+                const parsed = JSON.parse(templateContents);
+                if (typeof parsed !== 'object' ||
+                    parsed === null ||
+                    Array.isArray(parsed)) {
+                    throw new Error('Template must be a JSON object.');
+                }
+                project = parsed;
+            }
+            catch (_b) {
+                throw new Error(`Unable to parse clasp JSON template: ${options.claspJsonTemplatePath}`);
+            }
+        }
+        project.scriptId = options.scriptId;
+        project.rootDir =
+            options.sourceRootDir === undefined
+                ? path_1.default.resolve(options.projectRootPath)
+                : path_1.default.resolve(options.projectRootPath, options.sourceRootDir);
+        if ('srcDir' in project) {
+            delete project.srcDir;
+        }
+        const projectPath = path_1.default.join(workspace.directory, '.clasp.json');
+        yield (0, promises_1.writeFile)(projectPath, JSON.stringify(project));
+        return projectPath;
+    });
+}
+exports.createProjectFile = createProjectFile;
+function resolveClaspIgnore(projectRootPath) {
+    const ignorePath = path_1.default.resolve(projectRootPath, '.claspignore');
+    return (0, fs_1.existsSync)(ignorePath) ? ignorePath : undefined;
+}
+exports.resolveClaspIgnore = resolveClaspIgnore;
+function copyAppsScriptJson(options) {
+    var _a;
+    return __awaiter(this, void 0, void 0, function* () {
+        const destination = path_1.default.resolve(options.projectRootPath, (_a = options.sourceRootDir) !== null && _a !== void 0 ? _a : '.', 'appsscript.json');
+        yield (0, promises_1.mkdir)(path_1.default.dirname(destination), { recursive: true });
+        yield (0, promises_1.copyFile)(options.appsscriptJsonPath, destination);
+        return destination;
+    });
+}
+exports.copyAppsScriptJson = copyAppsScriptJson;
+
+
+/***/ }),
+
+/***/ 9491:
 /***/ ((module) => {
 
 "use strict";
@@ -4191,7 +4545,7 @@ module.exports = require("assert");
 
 /***/ }),
 
-/***/ 81:
+/***/ 2081:
 /***/ ((module) => {
 
 "use strict";
@@ -4199,7 +4553,7 @@ module.exports = require("child_process");
 
 /***/ }),
 
-/***/ 113:
+/***/ 6113:
 /***/ ((module) => {
 
 "use strict";
@@ -4207,7 +4561,7 @@ module.exports = require("crypto");
 
 /***/ }),
 
-/***/ 361:
+/***/ 2361:
 /***/ ((module) => {
 
 "use strict";
@@ -4215,7 +4569,7 @@ module.exports = require("events");
 
 /***/ }),
 
-/***/ 147:
+/***/ 7147:
 /***/ ((module) => {
 
 "use strict";
@@ -4223,7 +4577,15 @@ module.exports = require("fs");
 
 /***/ }),
 
-/***/ 685:
+/***/ 3292:
+/***/ ((module) => {
+
+"use strict";
+module.exports = require("fs/promises");
+
+/***/ }),
+
+/***/ 3685:
 /***/ ((module) => {
 
 "use strict";
@@ -4231,7 +4593,7 @@ module.exports = require("http");
 
 /***/ }),
 
-/***/ 687:
+/***/ 5687:
 /***/ ((module) => {
 
 "use strict";
@@ -4239,7 +4601,7 @@ module.exports = require("https");
 
 /***/ }),
 
-/***/ 808:
+/***/ 1808:
 /***/ ((module) => {
 
 "use strict";
@@ -4247,7 +4609,7 @@ module.exports = require("net");
 
 /***/ }),
 
-/***/ 37:
+/***/ 2037:
 /***/ ((module) => {
 
 "use strict";
@@ -4255,7 +4617,7 @@ module.exports = require("os");
 
 /***/ }),
 
-/***/ 17:
+/***/ 1017:
 /***/ ((module) => {
 
 "use strict";
@@ -4263,7 +4625,7 @@ module.exports = require("path");
 
 /***/ }),
 
-/***/ 576:
+/***/ 1576:
 /***/ ((module) => {
 
 "use strict";
@@ -4271,7 +4633,7 @@ module.exports = require("string_decoder");
 
 /***/ }),
 
-/***/ 512:
+/***/ 9512:
 /***/ ((module) => {
 
 "use strict";
@@ -4279,7 +4641,7 @@ module.exports = require("timers");
 
 /***/ }),
 
-/***/ 404:
+/***/ 4404:
 /***/ ((module) => {
 
 "use strict";
@@ -4287,7 +4649,7 @@ module.exports = require("tls");
 
 /***/ }),
 
-/***/ 837:
+/***/ 3837:
 /***/ ((module) => {
 
 "use strict";
@@ -4337,7 +4699,7 @@ module.exports = require("util");
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
 /******/ 	// This entry module is referenced by other modules so it can't be inlined
-/******/ 	var __webpack_exports__ = __nccwpck_require__(109);
+/******/ 	var __webpack_exports__ = __nccwpck_require__(314);
 /******/ 	module.exports = __webpack_exports__;
 /******/ 	
 /******/ })()
